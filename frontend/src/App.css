@@ -1,0 +1,420 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0d1117;
+  color: #e6edf3;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  background: #111820;
+  border-right: 1px solid #252e39;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 55px;
+  padding-left: 8px;
+}
+
+.brand-icon {
+  background: #173c36;
+  color: #70dcb8;
+  padding: 9px;
+  border-radius: 10px;
+  display: flex;
+}
+
+.accent {
+  color: #70dcb8;
+}
+
+.nav-label {
+  color: #718096;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  margin: 0 0 16px 10px;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 12px;
+  color: #9ba8b7;
+  border-radius: 8px;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: #1b2c2b;
+  color: #70dcb8;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border-top: 1px solid #252e39;
+  margin-top: 18px;
+  padding: 20px 5px 0;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  background: #24483f;
+  color: #86e5c4;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.profile strong,
+.profile small {
+  display: block;
+  font-size: 12px;
+}
+
+.profile small {
+  color: #82909e;
+  margin-top: 4px;
+}
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 75px;
+  padding: 0 42px;
+  border-bottom: 1px solid #252e39;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.breadcrumb {
+  color: #8795a5;
+  font-size: 13px;
+}
+
+.breadcrumb span {
+  margin: 0 10px;
+  color: #526170;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.icon-button {
+  background: none;
+  border: none;
+  color: #a5b1bf;
+  display: flex;
+}
+
+.dashboard {
+  max-width: 1250px;
+  margin: auto;
+  padding: 43px;
+}
+
+.welcome-row,
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.eyebrow {
+  color: #70dcb8;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 13px;
+}
+
+h1 {
+  font-size: 32px;
+  letter-spacing: -1px;
+}
+
+.welcome-row p,
+.section-heading p {
+  color: #8795a5;
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.primary-button {
+  background: #70dcb8;
+  color: #10221e;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 17px;
+  font-weight: 650;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.primary-button:hover {
+  background: #8aebca;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 17px;
+  margin: 35px 0 48px;
+}
+
+.stat-card,
+.repo-card {
+  background: #141d27;
+  border: 1px solid #293440;
+  border-radius: 11px;
+  padding: 21px;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  color: #9aa8b7;
+  font-size: 12px;
+}
+
+.stat-top svg {
+  width: 19px;
+  color: #70dcb8;
+}
+
+.stat-card h2 {
+  font-size: 27px;
+  margin: 21px 0 7px;
+}
+
+.stat-card small {
+  color: #7f8c9b;
+  font-size: 11px;
+}
+
+.section-heading {
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  font-size: 18px;
+}
+
+.text-button,
+.secondary-button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  color: #70dcb8;
+  border: none;
+  font-size: 12px;
+}
+
+.repository-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 17px;
+}
+
+.repo-card {
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.repo-card:hover {
+  border-color: #70dcb8;
+  transform: translateY(-3px);
+}
+
+.repo-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.repo-icon {
+  color: #70dcb8;
+  background: #1d3933;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+}
+
+.repo-status {
+  color: #70dcb8;
+  background: #1b332e;
+  font-size: 10px;
+  padding: 5px 8px;
+  border-radius: 20px;
+}
+
+.repo-card h3 {
+  font-size: 15px;
+  margin-top: 22px;
+}
+
+.repo-card > p {
+  font-size: 12px;
+  color: #8795a5;
+  line-height: 1.6;
+  min-height: 40px;
+  margin-top: 8px;
+}
+
+.repo-footer {
+  border-top: 1px solid #293440;
+  padding-top: 15px;
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+}
+
+.repo-footer span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.repo-footer i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.repo-footer small {
+  color: #8795a5;
+}
+
+.insight-panel {
+  background: #162722;
+  border: 1px solid #285143;
+  border-radius: 11px;
+  margin-top: 35px;
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.insight-icon {
+  color: #70dcb8;
+}
+
+.insight-panel h3 {
+  font-size: 14px;
+}
+
+.insight-panel p {
+  font-size: 12px;
+  color: #a1b5ac;
+  margin-top: 7px;
+  line-height: 1.6;
+}
+
+.secondary-button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+@media (max-width: 950px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .repository-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    width: 190px;
+  }
+
+  .dashboard {
+    padding: 25px;
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    display: none;
+  }
+
+  .topbar {
+    padding: 0 18px;
+  }
+
+  .welcome-row {
+    align-items: flex-start;
+    gap: 20px;
+    flex-direction: column;
+  }
+
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .insight-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .secondary-button {
+    margin-left: 0;
+  }
+}
