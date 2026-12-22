@@ -1,38 +1,63 @@
 
+import { useState } from "react";
 import {
   LayoutDashboard, GitBranch, Code2, Network,
   BarChart3, Settings, Search, Bell,
   Plus, ArrowUpRight, FolderCode,
-  Sparkles, Activity, Clock3
+  Sparkles, Activity, Clock3, X
 } from "lucide-react";
 
+import axios from "axios";
 import "./App.css";
 
-const repositories = [
-  {
-    name: "finetrack",
-    description: "Personal finance management application",
-    language: "Python",
-    color: "#3776AB",
-    updated: "2 hours ago"
-  },
-  {
-    name: "reposcope",
-    description: "AI-powered codebase intelligence platform",
-    language: "JavaScript",
-    color: "#E8C547",
-    updated: "Just now"
-  },
-  {
-    name: "cyberguard",
-    description: "AI-powered network threat detection",
-    language: "Python",
-    color: "#3776AB",
-    updated: "Yesterday"
-  }
-];
+const API_URL = "http://127.0.0.1:8000";
 
 function App() {
+  const [repositories, setRepositories] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [repoUrl, setRepoUrl] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  async function addRepository(e) {
+    e.preventDefault();
+
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/repositories/preview`,
+        {
+          params: { url: repoUrl }
+        }
+      );
+
+      const repo = response.data;
+
+      const alreadyExists = repositories.some(
+        item => item.full_name === repo.full_name
+      );
+
+      if (alreadyExists) {
+        setError("This repository has already been added.");
+        return;
+      }
+
+      setRepositories(prev => [...prev, repo]);
+      setRepoUrl("");
+      setShowModal(false);
+
+    } catch (err) {
+      setError(
+        err.response?.data?.detail ||
+        "Unable to connect to RepoScope backend."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
   return (
     <div className="app-layout">
 
@@ -68,6 +93,7 @@ function App() {
           <a className="nav-item">
             <Settings size={18} /> Settings
           </a>
+
           <div className="profile">
             <div className="avatar">P</div>
             <div>
@@ -84,6 +110,7 @@ function App() {
           <div className="breadcrumb">
             Workspace <span>/</span> Dashboard
           </div>
+
           <div className="top-actions">
             <button className="icon-button">
               <Search size={18} />
@@ -106,20 +133,47 @@ function App() {
               <p>Understand your code. Explore your projects.</p>
             </div>
 
-            <button className="primary-button">
+            <button
+              className="primary-button"
+              onClick={() => {
+                setError("");
+                setShowModal(true);
+              }}
+            >
               <Plus size={18} /> Add repository
             </button>
           </div>
 
           <div className="stats-grid">
-            <Stat icon={<GitBranch />} label="Repositories"
-              value="03" note="Connected projects" />
-            <Stat icon={<Code2 />} label="Languages"
-              value="02" note="Detected languages" />
-            <Stat icon={<Activity />} label="Analyses"
-              value="00" note="Ready to explore" />
-            <Stat icon={<Clock3 />} label="Last activity"
-              value="Today" note="Project initialized" />
+            <Stat
+              icon={<GitBranch />}
+              label="Repositories"
+              value={String(repositories.length).padStart(2, "0")}
+              note="Connected projects"
+            />
+
+            <Stat
+              icon={<Code2 />}
+              label="Languages"
+              value={String(
+                new Set(repositories.map(r => r.language).filter(Boolean)).size
+              ).padStart(2, "0")}
+              note="Detected languages"
+            />
+
+            <Stat
+              icon={<Activity />}
+              label="Analyses"
+              value="00"
+              note="Ready to explore"
+            />
+
+            <Stat
+              icon={<Clock3 />}
+              label="Last activity"
+              value={repositories.length ? "Today" : "—"}
+              note="Repository activity"
+            />
           </div>
 
           <div className="section-heading">
@@ -127,51 +181,155 @@ function App() {
               <h2>Recent repositories</h2>
               <p>Your connected development projects</p>
             </div>
-            <button className="text-button">
-              View all <ArrowUpRight size={16} />
-            </button>
           </div>
 
           <div className="repository-grid">
-            {repositories.map((repo) => (
-              <div className="repo-card" key={repo.name}>
-                <div className="repo-card-top">
-                  <div className="repo-icon">
-                    <FolderCode size={21} />
-                  </div>
-                  <span className="repo-status">Connected</span>
-                </div>
 
-                <h3>{repo.name}</h3>
-                <p>{repo.description}</p>
-
-                <div className="repo-footer">
-                  <span>
-                    <i style={{background: repo.color}} />
-                    {repo.language}
-                  </span>
-                  <small>{repo.updated}</small>
-                </div>
+            {repositories.length === 0 ? (
+              <div className="empty-state">
+                <FolderCode size={35} />
+                <h3>No repositories yet</h3>
+                <p>
+                  Connect your first GitHub repository to get started.
+                </p>
+                <button
+                  className="secondary-button"
+                  onClick={() => setShowModal(true)}
+                >
+                  <Plus size={16} /> Add your first repository
+                </button>
               </div>
-            ))}
+            ) : (
+              repositories.map(repo => (
+                <div className="repo-card" key={repo.full_name}>
+
+                  <div className="repo-card-top">
+                    <div className="repo-icon">
+                      <FolderCode size={21} />
+                    </div>
+                    <span className="repo-status">Connected</span>
+                  </div>
+
+                  <h3>{repo.name}</h3>
+                  <p>{repo.description || "No description available."}</p>
+
+                  <div className="repo-footer">
+                    <span>
+                      <i style={{
+                        background:
+                          repo.language === "Python"
+                            ? "#3776AB"
+                            : "#E8C547"
+                      }} />
+                      {repo.language || "Unknown"}
+                    </span>
+
+                    <small>★ {repo.stars.toLocaleString()}</small>
+                  </div>
+
+                  <a
+                    className="repo-link"
+                    href={repo.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    View on GitHub <ArrowUpRight size={14} />
+                  </a>
+
+                </div>
+              ))
+            )}
+
           </div>
 
           <div className="insight-panel">
             <div className="insight-icon">
               <Sparkles size={23} />
             </div>
+
             <div>
               <h3>Your codebase intelligence starts here.</h3>
-              <p>Connect a GitHub repository to explore its structure,
-                understand dependencies and ask AI questions about your code.</p>
+              <p>
+                Connect a GitHub repository to explore its structure,
+                understand dependencies and ask AI questions about your code.
+              </p>
             </div>
-            <button className="secondary-button">
-              Explore features <ArrowUpRight size={16} />
-            </button>
           </div>
 
         </section>
       </main>
+
+      {showModal && (
+        <div
+          className="modal-overlay"
+          onClick={() => {
+            if (!loading) setShowModal(false);
+          }}
+        >
+          <div
+            className="repo-modal"
+            onClick={e => e.stopPropagation()}
+          >
+
+            <div className="modal-header">
+              <div>
+                <h2>Connect repository</h2>
+                <p>Import a public GitHub repository into RepoScope.</p>
+              </div>
+
+              <button
+                className="icon-button"
+                onClick={() => setShowModal(false)}
+                disabled={loading}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={addRepository}>
+
+              <label htmlFor="repo-url">
+                GitHub repository URL
+              </label>
+
+              <div className="url-input-wrapper">
+                <GitBranch size={19} />
+                <input
+                  id="repo-url"
+                  type="url"
+                  placeholder="https://github.com/username/repository"
+                  value={repoUrl}
+                  onChange={e => setRepoUrl(e.target.value)}
+                  required
+                  disabled={loading}
+                />
+              </div>
+
+              {error && (
+                <div className="error-message">
+                  {error}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="primary-button analyze-button"
+                disabled={loading}
+              >
+                {loading ? "Fetching repository..." : "Analyze repository"}
+                {!loading && <ArrowUpRight size={17} />}
+              </button>
+
+            </form>
+
+            <p className="modal-note">
+              Currently supporting publicly accessible GitHub repositories.
+            </p>
+
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }

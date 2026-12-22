@@ -418,3 +418,163 @@ h1 {
     margin-left: 0;
   }
 }
+
+/* Empty repository state */
+
+.empty-state {
+  grid-column: 1 / -1;
+  min-height: 220px;
+  border: 1px dashed #354453;
+  border-radius: 11px;
+  background: #141d27;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  color: #70dcb8;
+  text-align: center;
+  padding: 25px;
+}
+
+.empty-state h3 {
+  color: #e6edf3;
+  font-size: 16px;
+}
+
+.empty-state p {
+  color: #8795a5;
+  font-size: 12px;
+}
+
+.repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #70dcb8;
+  text-decoration: none;
+  font-size: 11px;
+  margin-top: 17px;
+}
+
+.repo-link:hover {
+  text-decoration: underline;
+}
+
+/* Repository modal */
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.repo-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #141d27;
+  border: 1px solid #344452;
+  border-radius: 14px;
+  padding: 27px;
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.4);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 30px;
+}
+
+.modal-header h2 {
+  font-size: 20px;
+}
+
+.modal-header p {
+  color: #8795a5;
+  font-size: 12px;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.repo-modal label {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 10px;
+  color: #c3ced8;
+}
+
+.url-input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  border: 1px solid #354453;
+  background: #0d141c;
+  border-radius: 8px;
+  padding: 0 13px;
+  color: #70dcb8;
+}
+
+.url-input-wrapper:focus-within {
+  border-color: #70dcb8;
+}
+
+.url-input-wrapper input {
+  width: 100%;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #e6edf3;
+  padding: 14px 0;
+  font-size: 12px;
+}
+
+.url-input-wrapper input::placeholder {
+  color: #697786;
+}
+
+.analyze-button {
+  width: 100%;
+  justify-content: center;
+  margin-top: 20px;
+  min-height: 43px;
+}
+
+.analyze-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error-message {
+  background: #3b2025;
+  color: #ff999f;
+  border: 1px solid #73363e;
+  border-radius: 7px;
+  padding: 11px;
+  font-size: 12px;
+  margin-top: 13px;
+}
+
+.modal-note {
+  color: #81909e;
+  font-size: 11px;
+  margin-top: 18px;
+  text-align: center;
+}
+h1,
+.section-heading h2,
+.stat-card h2 {
+  color: #e6edf3;
+}
