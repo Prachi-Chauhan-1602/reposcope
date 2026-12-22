@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   LayoutDashboard, GitBranch, Code2, Network,
   BarChart3, Settings, Search, Bell,
@@ -14,49 +14,73 @@ const API_URL = "http://127.0.0.1:8000";
 
 function App() {
   const [repositories, setRepositories] = useState([]);
+  useEffect(() => {
+  async function loadRepositories() {
+    try {
+      const response = await axios.get(
+        `${API_URL}/api/repositories`
+      );
+
+      setRepositories(response.data);
+    } catch (error) {
+      console.error("Failed to load repositories:", error);
+    }
+  }
+
+  loadRepositories();
+}, []);
   const [showModal, setShowModal] = useState(false);
   const [repoUrl, setRepoUrl] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function addRepository(e) {
-    e.preventDefault();
 
-    setLoading(true);
-    setError("");
+async function addRepository(e) {
+  e.preventDefault();
 
-    try {
-      const response = await axios.get(
-        `${API_URL}/api/repositories/preview`,
-        {
-          params: { url: repoUrl }
-        }
-      );
+  setLoading(true);
+  setError("");
 
-      const repo = response.data;
-
-      const alreadyExists = repositories.some(
-        item => item.full_name === repo.full_name
-      );
-
-      if (alreadyExists) {
-        setError("This repository has already been added.");
-        return;
+  try {
+    // Step 1: Fetch GitHub repository details
+    const response = await axios.get(
+      `${API_URL}/api/repositories/preview`,
+      {
+        params: { url: repoUrl }
       }
+    );
 
-      setRepositories(prev => [...prev, repo]);
-      setRepoUrl("");
-      setShowModal(false);
+    const repo = response.data;
 
-    } catch (err) {
+    // Step 2: Save repository in database
+    const savedResponse = await axios.post(
+      `${API_URL}/api/repositories`,
+      repo
+    );
+
+    // Step 3: Update dashboard
+    setRepositories(prev => [
+      savedResponse.data.repository,
+      ...prev
+    ]);
+
+    setRepoUrl("");
+    setShowModal(false);
+
+  } catch (err) {
+    if (err.response?.status === 409) {
+      setError("This repository already exists!");
+    } else {
       setError(
         err.response?.data?.detail ||
         "Unable to connect to RepoScope backend."
       );
-    } finally {
-      setLoading(false);
     }
+  } finally {
+    setLoading(false);
   }
+}
+
 
   return (
     <div className="app-layout">

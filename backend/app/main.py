@@ -1,3 +1,7 @@
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from app.database import Base, engine, get_db
+from app.models import Repository
 import re
 import httpx
 from fastapi import HTTPException
@@ -9,7 +13,7 @@ app = FastAPI(
     description="AI-powered Codebase Intelligence Platform",
     version="1.0.0"
 )
-
+Base.metadata.create_all(bind=engine)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -79,3 +83,68 @@ async def preview_repository(url: str):
         "url": data["html_url"],
         "visibility": data["visibility"]
     }
+
+@app.post("/api/repositories")
+def save_repository(
+    repository: dict,
+    db: Session = Depends(get_db)
+):
+    existing = db.query(Repository).filter(
+        Repository.full_name == repository["full_name"]
+    ).first()
+
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail="Repository already exists."
+        )
+
+    new_repository = Repository(
+        full_name=repository["full_name"],
+        name=repository["name"],
+        description=repository.get("description"),
+        language=repository.get("language"),
+        stars=repository.get("stars", 0),
+        url=repository["url"],
+        visibility=repository.get("visibility", "public")
+    )
+
+    db.add(new_repository)
+    db.commit()
+    db.refresh(new_repository)
+
+    return {
+        "message": "Repository saved successfully!",
+        "repository": {
+            "id": new_repository.id,
+            "full_name": new_repository.full_name,
+            "name": new_repository.name,
+            "description": new_repository.description,
+            "language": new_repository.language,
+            "stars": new_repository.stars,
+            "url": new_repository.url,
+            "visibility": new_repository.visibility
+        }
+    }
+
+
+@app.get("/api/repositories")
+def get_repositories(db: Session = Depends(get_db)):
+
+    repositories = db.query(Repository).order_by(
+        Repository.id.desc()
+    ).all()
+
+    return [
+        {
+            "id": repo.id,
+            "full_name": repo.full_name,
+            "name": repo.name,
+            "description": repo.description,
+            "language": repo.language,
+            "stars": repo.stars,
+            "url": repo.url,
+            "visibility": repo.visibility
+        }
+        for repo in repositories
+    ]
